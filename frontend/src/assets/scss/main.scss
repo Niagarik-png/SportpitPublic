@@ -1,0 +1,549 @@
+// Bootstrap 5.3 variable overrides + custom design system
+// Combining v1 (mobile UX) × v2 (bento-grid, lime/violet accents)
+
+// === Color palette ===
+$white: #ffffff;
+$gray-100: #f8f9fa;
+$gray-200: #e9ecef;
+$gray-300: #dee2e6;
+$gray-400: #ced4da;
+$gray-500: #adb5bd;
+$gray-600: #6c757d;
+$gray-700: #495057;
+$gray-800: #2d3436;
+$gray-900: #1a1a1a;
+$black: #0d0d0d;
+
+// Brand colors
+$primary: #1a1a1a;
+$secondary: #6c757d;
+$success: #aaff00; // Lime from v2
+$info: #b388ff; // Violet accent from v2
+$warning: #ffb800;
+$danger: #ff4757;
+$light: #f8f9fa;
+$dark: #0d0d0d;
+
+// Custom accent colors
+$lime: #aaff00;
+$violet: #b388ff;
+$sport-green: #2ecc71;
+
+// === Typography ===
+$font-family-sans-serif:
+  "Inter",
+  -apple-system,
+  BlinkMacSystemFont,
+  "Segoe UI",
+  sans-serif;
+$headings-font-family: "Outfit", "Inter", sans-serif;
+$headings-font-weight: 700;
+
+$font-size-base: 1rem;
+$h1-font-size: 2.5rem;
+$h2-font-size: 2rem;
+$h3-font-size: 1.5rem;
+
+// === Border radius ===
+$border-radius: 12px;
+$border-radius-sm: 8px;
+$border-radius-lg: 16px;
+$border-radius-xl: 24px;
+$border-radius-pill: 50rem;
+
+// === Shadows ===
+$box-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.04);
+$box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+$box-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.1);
+
+// === Buttons ===
+$btn-border-radius: 12px;
+$btn-border-radius-sm: 8px;
+$btn-border-radius-lg: 16px;
+$btn-padding-y: 0.625rem;
+$btn-padding-x: 1.5rem;
+$btn-font-weight: 600;
+
+// === Cards ===
+$card-border-radius: 16px;
+$card-border-width: 0;
+$card-cap-padding-y: 1rem;
+
+// === Navbar ===
+$navbar-padding-y: 1rem;
+
+// === Transitions ===
+$transition-base: all 0.3s ease;
+
+// Import Bootstrap
+@import "bootstrap/scss/bootstrap";
+
+// === Custom utilities ===
+
+// Google Fonts import
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap");
+
+// === Global styles ===
+body {
+  font-family: $font-family-sans-serif;
+  background-color: $white;
+  color: $gray-900;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+// === Dark Mode (improved contrast) ===
+[data-theme="dark"] {
+  body,
+  & {
+    background-color: #0d0d0d;
+    color: #e8e8e8;
+  }
+
+  .bg-white,
+  .bg-light {
+    background-color: #1e1e2e !important;
+  }
+
+  .card {
+    background-color: #1e1e2e;
+    color: #e8e8e8;
+    border: 1px solid #2e2e3e;
+  }
+
+  .product-card {
+    background-color: #1e1e2e;
+    .card-body,
+    .card-title {
+      color: #e8e8e8 !important;
+    }
+    .text-muted {
+      color: #a0a0b8 !important;
+    }
+    .price,
+    .fw-bold {
+      color: #ffffff !important;
+    }
+  }
+
+  .navbar {
+    background-color: #0d0d0d !important;
+    border-bottom: 1px solid #1e1e2e;
+  }
+
+  .text-dark {
+    color: #e8e8e8 !important;
+  }
+
+  .text-body {
+    color: #e8e8e8 !important;
+  }
+
+  .text-muted {
+    color: #a0a0b8 !important;
+  }
+
+  .border,
+  .border-bottom,
+  .border-top {
+    border-color: #2e2e3e !important;
+  }
+
+  .breadcrumb-item a {
+    color: #aaff00 !important;
+  }
+
+  .breadcrumb-item.active {
+    color: #a0a0b8 !important;
+  }
+
+  .breadcrumb-item + .breadcrumb-item::before {
+    color: #6e6e8e !important;
+  }
+
+  .form-control,
+  .form-select {
+    background-color: #1a1a2e;
+    border-color: #3e3e5e;
+    color: #e8e8e8;
+
+    &::placeholder {
+      color: #6e6e8e;
+    }
+
+    &:focus {
+      background-color: #1e1e2e;
+      border-color: $lime;
+      color: #e8e8e8;
+      box-shadow: 0 0 0 0.2rem rgba($lime, 0.15);
+    }
+  }
+
+  .modal-content {
+    background-color: #1e1e2e;
+    color: #e8e8e8;
+  }
+
+  .btn-outline-dark {
+    color: #e8e8e8;
+    border-color: #6e6e8e;
+    &:hover {
+      background-color: #e8e8e8;
+      color: #0d0d0d;
+    }
+  }
+
+  .btn-outline-secondary {
+    color: #a0a0b8;
+    border-color: #3e3e5e;
+  }
+
+  .qty-selector {
+    border-color: #3e3e5e;
+    .qty-selector__btn {
+      color: #e8e8e8;
+      &:hover {
+        background-color: #2e2e3e;
+      }
+    }
+    .qty-selector__value {
+      color: #e8e8e8;
+      border-color: #3e3e5e;
+    }
+  }
+
+  .page-link {
+    background-color: #1e1e2e;
+    border-color: #3e3e5e;
+    color: #e8e8e8;
+  }
+
+  .page-item.active .page-link {
+    background-color: $lime;
+    border-color: $lime;
+    color: #0d0d0d;
+  }
+
+  .alert-success {
+    background-color: rgba($lime, 0.15);
+    color: $lime;
+    border-color: rgba($lime, 0.3);
+  }
+
+  .alert-danger {
+    background-color: rgba($danger, 0.15);
+    color: #ff6b6b;
+    border-color: rgba($danger, 0.3);
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, #1e1e2e 25%, #2e2e3e 50%, #1e1e2e 75%);
+    background-size: 200% 100%;
+  }
+
+  footer {
+    background-color: #0d0d0d;
+    border-color: #1e1e2e !important;
+  }
+}
+
+// === Buttons custom ===
+.btn-lime {
+  background-color: $lime;
+  color: $black;
+  border: none;
+  font-weight: 600;
+
+  &:hover {
+    background-color: darken($lime, 8%);
+    color: $black;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba($lime, 0.3);
+  }
+}
+
+.btn-violet {
+  background-color: $violet;
+  color: $white;
+  border: none;
+
+  &:hover {
+    background-color: darken($violet, 10%);
+    transform: translateY(-1px);
+  }
+}
+
+// === Product card ===
+.product-card {
+  border: none;
+  border-radius: $border-radius-lg;
+  overflow: hidden;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: $box-shadow-lg;
+  }
+
+  .product-card__img {
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: $border-radius-lg $border-radius-lg 0 0;
+    background-color: $gray-100;
+  }
+
+  .product-card__badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background-color: $lime;
+    color: $black;
+    font-weight: 600;
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: $border-radius-pill;
+  }
+}
+
+// === Bento grid (from v2) ===
+.bento-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 992px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.bento-card {
+  border-radius: $border-radius-xl;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease;
+
+  &:hover {
+    transform: scale(1.02);
+  }
+
+  &--dark {
+    background-color: $gray-900;
+    color: $white;
+  }
+
+  &--lime {
+    background-color: $lime;
+    color: $black;
+  }
+
+  &--violet {
+    background-color: $violet;
+    color: $white;
+  }
+
+  &--large {
+    @media (min-width: 768px) {
+      grid-column: span 2;
+    }
+  }
+}
+
+// === Rating stars ===
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+
+  .rating__star {
+    color: $warning;
+    font-size: 0.875rem;
+  }
+
+  .rating__star--empty {
+    color: $gray-300;
+  }
+
+  .rating__value {
+    font-weight: 600;
+    margin-left: 4px;
+    font-size: 0.875rem;
+  }
+}
+
+// === Nutrition table ===
+.nutrition-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid $gray-200;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+// === Skeleton loading ===
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    $gray-200 25%,
+    $gray-100 50%,
+    $gray-200 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+  border-radius: $border-radius;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+// === Fade-in animation ===
+.fade-in {
+  animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// === Price styles ===
+.price {
+  font-family: $headings-font-family;
+  font-weight: 700;
+  color: $gray-900;
+
+  [data-theme="dark"] & {
+    color: #f0f0f0;
+  }
+
+  &--accent {
+    color: $lime;
+  }
+}
+
+// === Category chips ===
+.category-chip {
+  display: inline-block;
+  padding: 0.375rem 1rem;
+  border-radius: $border-radius-pill;
+  background-color: $gray-100;
+  color: $gray-800;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: $transition-base;
+  text-decoration: none;
+  border: 1px solid transparent;
+
+  &:hover,
+  &--active {
+    background-color: $gray-900;
+    color: $white;
+    border-color: $gray-900;
+  }
+
+  [data-theme="dark"] & {
+    background-color: #1a1a2e;
+    color: #f0f0f0;
+
+    &:hover,
+    &--active {
+      background-color: $lime;
+      color: $black;
+      border-color: $lime;
+    }
+  }
+}
+
+// === Quantity selector ===
+.qty-selector {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid $gray-300;
+  border-radius: $border-radius;
+  overflow: hidden;
+
+  .qty-selector__btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: $gray-100;
+    }
+  }
+
+  .qty-selector__value {
+    min-width: 40px;
+    text-align: center;
+    font-weight: 600;
+    border-left: 1px solid $gray-300;
+    border-right: 1px solid $gray-300;
+    padding: 0 0.5rem;
+    line-height: 36px;
+  }
+}
+
+// === Cart badge ===
+.cart-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background-color: $lime;
+  color: $black;
+  font-size: 0.65rem;
+  font-weight: 700;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// === Mobile-first responsive tweaks ===
+@media (max-width: 575.98px) {
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+  }
+  h2 {
+    font-size: 1.5rem;
+  }
+}
