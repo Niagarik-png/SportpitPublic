@@ -45,6 +45,7 @@
           <label class="form-label small fw-semibold">Телефон</label>
           <input
             v-model="form.phone"
+            v-maska="phoneMaskOptions"
             @blur="touchField('phone')"
             @input="validatePhone"
             type="tel"
@@ -128,6 +129,7 @@
 <script setup>
 import { ref, reactive, computed } from "vue";
 import { useRouter } from "vue-router";
+import { vMaska } from "maska/vue";
 import { useAuthStore } from "../stores/auth";
 
 const router = useRouter();
@@ -197,15 +199,17 @@ const validateEmail = () => {
   errors.value.email = "";
 };
 
+const phoneMaskOptions = { mask: "+7 (###) ###-##-##" };
+
 const validatePhone = () => {
   if (!form.phone) {
     errors.value.phone = "";
     return;
   } // phone is optional
-  // Must match Russian phone format: +7 (XXX) XXX-XX-XX or 8XXXXXXXXXX etc
-  const cleaned = form.phone.replace(/[\s\-\(\)]/g, "");
-  if (!/^(\+7|8)\d{10}$/.test(cleaned)) {
-    errors.value.phone = "Формат: +7 (900) 123-45-67 или 89001234567";
+  // With mask applied, check if all 10 digits are filled
+  const digits = form.phone.replace(/\D/g, "");
+  if (digits.length < 11) {
+    errors.value.phone = "Введите номер полностью";
     return;
   }
   errors.value.phone = "";

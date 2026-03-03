@@ -82,12 +82,55 @@
 
             <button
               @click="$emit('toggleTheme')"
-              class="btn btn-sm rounded-pill px-3"
-              :class="
-                theme === 'dark' ? 'btn-outline-light' : 'btn-outline-secondary'
+              class="theme-switch"
+              :class="{ 'theme-switch--dark': theme === 'dark' }"
+              :aria-label="
+                theme === 'dark'
+                  ? 'Включить светлую тему'
+                  : 'Включить тёмную тему'
               "
             >
-              {{ theme === "dark" ? "☀️" : "🌙" }}
+              <span class="theme-switch__track">
+                <span class="theme-switch__icon theme-switch__icon--sun">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="5" />
+                    <line x1="12" y1="1" x2="12" y2="3" />
+                    <line x1="12" y1="21" x2="12" y2="23" />
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    <line x1="1" y1="12" x2="3" y2="12" />
+                    <line x1="21" y1="12" x2="23" y2="12" />
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                  </svg>
+                </span>
+                <span class="theme-switch__icon theme-switch__icon--moon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                </span>
+                <span class="theme-switch__thumb"></span>
+              </span>
             </button>
 
             <router-link
@@ -359,6 +402,96 @@ watch(
 </script>
 
 <style scoped>
+/* ── Theme switch toggle ── */
+.theme-switch {
+  position: relative;
+  width: 56px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.theme-switch__track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #89cff0, #ffd700);
+  position: relative;
+  transition: background 0.4s ease;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.theme-switch--dark .theme-switch__track {
+  background: linear-gradient(135deg, #1a1a3e, #4a3f75);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.theme-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.4s cubic-bezier(0.68, -0.15, 0.32, 1.15);
+}
+
+.theme-switch--dark .theme-switch__thumb {
+  transform: translateX(28px);
+  background: #e8e0f0;
+}
+
+.theme-switch__icon {
+  font-size: 13px;
+  line-height: 1;
+  z-index: 1;
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s ease;
+}
+
+.theme-switch__icon--sun {
+  opacity: 1;
+  transform: rotate(0deg);
+}
+
+.theme-switch--dark .theme-switch__icon--sun {
+  opacity: 0;
+  transform: rotate(-90deg);
+}
+
+.theme-switch__icon--moon {
+  opacity: 0;
+  transform: rotate(90deg);
+}
+
+.theme-switch--dark .theme-switch__icon--moon {
+  opacity: 1;
+  transform: rotate(0deg);
+}
+
+.theme-switch:hover .theme-switch__thumb {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.theme-switch:active .theme-switch__thumb {
+  width: 26px;
+}
+
+.theme-switch--dark:active .theme-switch__thumb {
+  transform: translateX(24px);
+}
+
+/* ── Dropdown ── */
 .dropdown-wrapper {
   position: relative;
 }

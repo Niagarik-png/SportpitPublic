@@ -84,18 +84,18 @@
             <label class="form-label small fw-semibold">Индекс</label>
             <input
               v-model="address.zip"
+              v-maska="zipMaskOptions"
               @blur="v.zip = true"
               type="text"
               class="form-control"
               :class="{
-                'is-invalid':
-                  v.zip && address.zip && !/^\d{6}$/.test(address.zip),
+                'is-invalid': v.zip && address.zip && address.zip.length < 6,
               }"
               placeholder="101000"
               style="border-radius: 12px"
             />
             <div
-              v-if="v.zip && address.zip && !/^\d{6}$/.test(address.zip)"
+              v-if="v.zip && address.zip && address.zip.length < 6"
               class="invalid-feedback"
             >
               Индекс — 6 цифр
@@ -201,6 +201,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
+import { vMaska } from "maska/vue";
 import { useCartStore } from "../stores/cart";
 import api from "../services/api";
 
@@ -215,6 +216,7 @@ const address = reactive({
   zip: "",
 });
 const v = reactive({ city: false, street: false, house: false, zip: false });
+const zipMaskOptions = { mask: "######" };
 const deliveryMethod = ref("regular");
 const submitting = ref(false);
 const errorMessage = ref("");
@@ -274,7 +276,7 @@ const orderTotal = computed(
 );
 
 const isFormValid = computed(() => {
-  const zipOk = !address.zip || /^\d{6}$/.test(address.zip);
+  const zipOk = !address.zip || address.zip.length === 6;
   return address.city && address.street.trim() && address.house.trim() && zipOk;
 });
 

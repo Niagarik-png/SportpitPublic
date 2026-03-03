@@ -13,6 +13,7 @@
     "@vueuse/head": "^2.0.0",
     "axios": "^1.13.6",
     "bootstrap": "5.3",
+    "maska": "^3.2.0",
     "pinia": "^3.0.4",
     "sass-embedded": "^1.97.3",
     "vue": "^3.5.25",
