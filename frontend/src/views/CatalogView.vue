@@ -52,6 +52,7 @@
               type="number"
               class="form-control form-control-sm"
               placeholder="От"
+              aria-label="Цена от"
             />
             <input
               v-model="store.filters.max_price"
@@ -59,6 +60,7 @@
               type="number"
               class="form-control form-control-sm"
               placeholder="До"
+              aria-label="Цена до"
             />
           </div>
         </div>
@@ -116,7 +118,7 @@
           </div>
         </div>
         <div v-else-if="store.products.length === 0" class="text-center py-5">
-          <p class="text-muted fs-5">Товары не найдены 😔</p>
+          <p class="text-muted fs-5">Товары не найдены</p>
           <button
             @click="resetFilters"
             class="btn btn-outline-dark rounded-pill"
@@ -162,8 +164,32 @@
 <script setup>
 import { ref, computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useHead } from "@vueuse/head";
 import { useProductStore } from "../stores/products";
 import ProductCard from "../components/product/ProductCard.vue";
+
+useHead({
+  title: "Каталог — Sportpit",
+  meta: [
+    {
+      name: "description",
+      content:
+        "Каталог спортивного питания: протеин, BCAA, креатин, гейнер. Фильтрация по бренду и цене.",
+    },
+  ],
+  script: [
+    {
+      type: "application/ld+json",
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Каталог спортивного питания",
+        description: "Каталог товаров интернет-магазина Sportpit",
+        url: "https://sportpit.ru/catalog",
+      }),
+    },
+  ],
+});
 
 const store = useProductStore();
 const route = useRoute();

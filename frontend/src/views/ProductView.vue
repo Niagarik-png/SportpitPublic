@@ -37,10 +37,10 @@
               <img
                 v-if="activeImage"
                 :src="apiBase + activeImage"
-                alt=""
+                :alt="product.name"
                 style="width: 100%; height: 100%; object-fit: cover"
               />
-              <span v-else style="font-size: 6rem">🏋️</span>
+              <Dumbbell v-else :size="96" class="text-muted" />
             </div>
           </div>
           <!-- Image gallery thumbnails -->
@@ -49,7 +49,7 @@
             class="d-flex gap-2 mt-2 flex-wrap"
           >
             <button
-              v-for="img in product.images"
+              v-for="(img, idx) in product.images"
               :key="img.id"
               @click="activeImage = img.image_path"
               class="btn p-0 border rounded overflow-hidden"
@@ -57,10 +57,11 @@
                 'border-dark border-2': activeImage === img.image_path,
               }"
               style="width: 64px; height: 64px"
+              :aria-label="`Фото товара ${idx + 1}`"
             >
               <img
                 :src="apiBase + img.image_path"
-                alt=""
+                :alt="`${product.name} фото ${idx + 1}`"
                 style="width: 100%; height: 100%; object-fit: cover"
               />
             </button>
@@ -185,7 +186,9 @@
               class="btn btn-lime btn-lg rounded-pill px-4"
               :disabled="addingToCart || currentVariation?.stock_quantity === 0"
             >
-              {{ addingToCart ? "Добавление..." : "🛒 В корзину" }}
+              {{ addingToCart ? "Добавление..." : "" }}
+              <ShoppingCart v-if="!addingToCart" :size="18" class="me-1" />
+              {{ addingToCart ? "" : "В корзину" }}
             </button>
           </div>
 
@@ -196,7 +199,8 @@
             "
             class="text-warning small"
           >
-            ⚠️ Осталось {{ currentVariation.stock_quantity }} шт.
+            <AlertTriangle :size="14" class="me-1" /> Осталось
+            {{ currentVariation.stock_quantity }} шт.
           </div>
           <div
             v-if="currentVariation?.stock_quantity === 0"
@@ -214,11 +218,15 @@
           </div>
 
           <div v-if="product.usage_instructions" class="mt-4">
-            <h6 class="fw-semibold">📋 Способ применения</h6>
+            <h6 class="fw-semibold">
+              <ClipboardList :size="16" class="me-1" /> Способ применения
+            </h6>
             <p class="text-muted small">{{ product.usage_instructions }}</p>
           </div>
           <div v-if="product.warning" class="mt-3">
-            <h6 class="fw-semibold text-warning">⚠️ Предупреждение</h6>
+            <h6 class="fw-semibold text-warning">
+              <AlertTriangle :size="16" class="me-1" /> Предупреждение
+            </h6>
             <p class="text-muted small">{{ product.warning }}</p>
           </div>
         </div>
@@ -281,13 +289,18 @@
                 @click="reviewRating = i"
                 class="btn btn-sm p-0 fs-4"
                 style="line-height: 1"
+                :aria-label="`Оценка ${i}`"
               >
                 {{ i <= reviewRating ? "★" : "☆" }}
               </button>
             </div>
           </div>
           <div class="mb-3">
+            <label for="review-comment" class="form-label small"
+              >Комментарий</label
+            >
             <textarea
+              id="review-comment"
               v-model="reviewComment"
               class="form-control"
               rows="3"
@@ -317,8 +330,15 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from "vue";
+import { ref, computed, onMounted, watch } from "vue";
 import { useRoute } from "vue-router";
+import { useHead } from "@vueuse/head";
+import {
+  Dumbbell,
+  ShoppingCart,
+  AlertTriangle,
+  ClipboardList,
+} from "lucide-vue-next";
 import { useAuthStore } from "../stores/auth";
 import { useCartStore } from "../stores/cart";
 import api from "../services/api";
@@ -397,11 +417,68 @@ const submitReview = async () => {
   }
 };
 
+// Dynamic useHead — updates when product loads
+const headTitle = computed(() =>
+  product.value ? `${product.value.name} — Sportpit` : "Товар — Sportpit",
+);
+const headDescription = computed(
+  () =>
+    product.value?.description ||
+    "Спортивное питание в интернет-магазине Sportpit",
+);
+const productSchema = computed(() => {
+  if (!product.value) return null;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.value.name,
+    description: product.value.description,
+    brand: {
+      "@type": "Brand",
+      name: product.value.brand?.name,
+    },
+    category: product.value.category?.name,
+  };
+  if (currentVariation.value) {
+    schema.offers = {
+      "@type": "Offer",
+      price: currentVariation.value.price,
+      priceCurrency: "RUB",
+      availability:
+        currentVariation.value.stock_quantity > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+    };
+  }
+  if (product.value.average_rating > 0) {
+    schema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: product.value.average_rating,
+      reviewCount: product.value.reviews?.length || 0,
+    };
+  }
+  return schema;
+});
+
+useHead({
+  title: headTitle,
+  meta: [{ name: "description", content: headDescription }],
+  script: computed(() =>
+    productSchema.value
+      ? [
+          {
+            type: "application/ld+json",
+            innerHTML: JSON.stringify(productSchema.value),
+          },
+        ]
+      : [],
+  ),
+});
+
 onMounted(async () => {
   try {
     const response = await api.get(`/products/${route.params.slug}`);
     product.value = response.data;
-    document.title = `${product.value.name} — Sportpit`;
     const mainImg =
       product.value.main_image?.image_path ||
       product.value.images?.find((i) => i.is_main)?.image_path ||

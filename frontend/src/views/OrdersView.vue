@@ -4,7 +4,7 @@
       class="fw-bold mb-4"
       style="font-family: &quot;Outfit&quot;, sans-serif"
     >
-      📦 Мои заказы
+      <Package :size="28" class="me-2" /> Мои заказы
     </h1>
 
     <div v-if="loading" class="text-center py-5">
@@ -12,7 +12,7 @@
     </div>
 
     <div v-else-if="orders.length === 0" class="text-center py-5">
-      <p class="fs-1 mb-3">📦</p>
+      <p class="fs-1 mb-3"><Package :size="48" class="text-muted" /></p>
       <h4 class="fw-semibold">Заказов пока нет</h4>
       <router-link to="/catalog" class="btn btn-dark rounded-pill px-4 mt-3"
         >Перейти в каталог</router-link
@@ -64,7 +64,9 @@
         >
           <div class="text-muted small">
             <span v-if="order.delivery"
-              >🚚 {{ deliveryLabel(order.delivery.delivery_method) }}</span
+              ><Truck :size="14" class="me-1" />{{
+                deliveryLabel(order.delivery.delivery_method)
+              }}</span
             >
             <span v-if="order.delivery?.tracking_number" class="ms-2">
               Трек: <strong>{{ order.delivery.tracking_number }}</strong>
@@ -81,7 +83,19 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
+import { useHead } from "@vueuse/head";
+import { Package, Truck } from "lucide-vue-next";
 import api from "../services/api";
+
+useHead({
+  title: "Мои заказы — Sportpit",
+  meta: [
+    {
+      name: "description",
+      content: "История ваших заказов в интернет-магазине Sportpit.",
+    },
+  ],
+});
 
 const orders = ref([]);
 const loading = ref(true);

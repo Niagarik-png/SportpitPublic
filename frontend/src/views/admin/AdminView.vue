@@ -4,7 +4,7 @@
       class="fw-bold mb-4"
       style="font-family: &quot;Outfit&quot;, sans-serif"
     >
-      ⚙️ Админ-панель
+      <Settings :size="24" class="me-2" /> Админ-панель
     </h1>
 
     <!-- Tabs -->
@@ -15,7 +15,7 @@
           class="btn btn-sm rounded-pill px-3"
           :class="tab === 'products' ? 'btn-dark' : 'btn-outline-secondary'"
         >
-          📦 Товары
+          <Package :size="14" class="me-1" /> Товары
         </button>
       </li>
       <li class="nav-item">
@@ -24,7 +24,7 @@
           class="btn btn-sm rounded-pill px-3"
           :class="tab === 'orders' ? 'btn-dark' : 'btn-outline-secondary'"
         >
-          🧾 Заказы
+          <Receipt :size="14" class="me-1" /> Заказы
         </button>
       </li>
       <li class="nav-item">
@@ -33,7 +33,7 @@
           class="btn btn-sm rounded-pill px-3"
           :class="tab === 'categories' ? 'btn-dark' : 'btn-outline-secondary'"
         >
-          📂 Категории
+          <FolderOpen :size="14" class="me-1" /> Категории
         </button>
       </li>
       <li class="nav-item">
@@ -42,7 +42,7 @@
           class="btn btn-sm rounded-pill px-3"
           :class="tab === 'brands' ? 'btn-dark' : 'btn-outline-secondary'"
         >
-          🏷️ Бренды
+          <Tag :size="14" class="me-1" /> Бренды
         </button>
       </li>
     </ul>
@@ -65,7 +65,8 @@
         class="alert alert-warning mb-3"
         style="border-radius: 12px"
       >
-        ⚠️ <strong>Заканчивается на складе:</strong>
+        <AlertTriangle :size="16" class="me-1" />
+        <strong>Заканчивается на складе:</strong>
         <span v-for="(p, i) in lowStockProducts" :key="p.id">
           {{ p.name }} ({{ p.minStock }} шт.){{
             i < lowStockProducts.length - 1 ? ", " : ""
@@ -107,8 +108,8 @@
                   v-else
                   class="d-inline-block rounded bg-light text-center"
                   style="width: 48px; height: 48px; line-height: 48px"
-                  >🏋️</span
-                >
+                  ><Dumbbell :size="24"
+                /></span>
               </td>
               <td class="fw-semibold">{{ p.name }}</td>
               <td>{{ p.category?.name }}</td>
@@ -132,20 +133,23 @@
                   @click="openImageUpload(p)"
                   class="btn btn-sm btn-outline-secondary me-1"
                   title="Загрузить фото"
+                  aria-label="Фото товара"
                 >
-                  📷
+                  <Camera :size="16" />
                 </button>
                 <button
                   @click="openProductForm(p)"
                   class="btn btn-sm btn-outline-secondary me-1"
+                  aria-label="Редактировать"
                 >
-                  ✏️
+                  <Pencil :size="16" />
                 </button>
                 <button
                   @click="deleteProduct(p.id)"
                   class="btn btn-sm btn-outline-danger"
+                  aria-label="Удалить товар"
                 >
-                  🗑️
+                  <Trash2 :size="16" />
                 </button>
               </td>
             </tr>
@@ -160,7 +164,10 @@
         @click.self="showImageUpload = false"
       >
         <div class="admin-modal-panel">
-          <h5 class="fw-bold mb-3">📷 Фото товара: {{ imageProduct?.name }}</h5>
+          <h5 class="fw-bold mb-3">
+            <Camera :size="18" class="me-1" /> Фото товара:
+            {{ imageProduct?.name }}
+          </h5>
 
           <!-- Existing images -->
           <div
@@ -230,7 +237,9 @@
               class="btn btn-dark rounded-pill px-4"
               :disabled="uploading || !selectedFile"
             >
-              {{ uploading ? "Загрузка..." : "📤 Загрузить" }}
+              {{ uploading ? "Загрузка..." : "" }}
+              <Upload v-if="!uploading" :size="16" class="me-1" />
+              {{ uploading ? "" : "Загрузить" }}
             </button>
             <button
               @click="showImageUpload = false"
@@ -518,10 +527,16 @@
             class="d-flex justify-content-between align-items-center flex-wrap gap-2"
           >
             <div class="small">
-              <span class="text-muted">📍 {{ o.delivery_address }}</span>
+              <span class="text-muted"
+                ><MapPin :size="14" class="me-1" />{{
+                  o.delivery_address
+                }}</span
+              >
               <span v-if="o.delivery" class="ms-2"
-                >🚚 {{ o.delivery.delivery_method }} ·
-                {{ o.delivery.tracking_number }}</span
+                ><Truck :size="14" class="me-1" />{{
+                  o.delivery.delivery_method
+                }}
+                · {{ o.delivery.tracking_number }}</span
               >
             </div>
             <div class="d-flex align-items-center gap-2">
@@ -598,6 +613,21 @@
 
 <script setup>
 import { ref, computed, onMounted } from "vue";
+import {
+  Settings,
+  Package,
+  Receipt,
+  FolderOpen,
+  Tag,
+  AlertTriangle,
+  Dumbbell,
+  Camera,
+  Pencil,
+  Trash2,
+  Upload,
+  MapPin,
+  Truck,
+} from "lucide-vue-next";
 import api from "../../services/api";
 
 const apiBase = "http://127.0.0.1:8000";

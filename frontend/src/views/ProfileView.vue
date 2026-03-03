@@ -4,7 +4,7 @@
       class="fw-bold mb-4"
       style="font-family: &quot;Outfit&quot;, sans-serif"
     >
-      👤 Личный кабинет
+      <User :size="28" class="me-2" /> Личный кабинет
     </h1>
 
     <div class="card p-4 mb-4" style="border-radius: 16px">
@@ -42,11 +42,16 @@
 
     <!-- Change password -->
     <div class="card p-4 mb-4" style="border-radius: 16px">
-      <h5 class="fw-semibold mb-3">🔒 Сменить пароль</h5>
+      <h5 class="fw-semibold mb-3">
+        <Lock :size="18" class="me-1" /> Сменить пароль
+      </h5>
       <form @submit.prevent="changePassword">
         <div class="mb-3">
-          <label class="form-label small fw-semibold">Текущий пароль</label>
+          <label for="pw-current" class="form-label small fw-semibold"
+            >Текущий пароль</label
+          >
           <input
+            id="pw-current"
             v-model="pw.current"
             type="password"
             class="form-control"
@@ -55,8 +60,11 @@
           />
         </div>
         <div class="mb-3">
-          <label class="form-label small fw-semibold">Новый пароль</label>
+          <label for="pw-new" class="form-label small fw-semibold"
+            >Новый пароль</label
+          >
           <input
+            id="pw-new"
             v-model="pw.newPassword"
             type="password"
             class="form-control"
@@ -72,10 +80,11 @@
           </div>
         </div>
         <div class="mb-3">
-          <label class="form-label small fw-semibold"
+          <label for="pw-confirm" class="form-label small fw-semibold"
             >Подтвердите новый пароль</label
           >
           <input
+            id="pw-confirm"
             v-model="pw.confirm"
             type="password"
             class="form-control"
@@ -113,7 +122,7 @@
 
     <div class="d-flex flex-column gap-2">
       <router-link to="/orders" class="btn btn-outline-dark btn-lg rounded-pill"
-        >📦 Мои заказы</router-link
+        ><Package :size="18" class="me-1" /> Мои заказы</router-link
       >
       <button
         @click="logout"
@@ -128,9 +137,21 @@
 <script setup>
 import { ref, reactive } from "vue";
 import { useRouter } from "vue-router";
+import { useHead } from "@vueuse/head";
+import { User, Lock, Package } from "lucide-vue-next";
 import { useAuthStore } from "../stores/auth";
 import { useCartStore } from "../stores/cart";
 import api from "../services/api";
+
+useHead({
+  title: "Личный кабинет — Sportpit",
+  meta: [
+    {
+      name: "description",
+      content: "Управление профилем и настройки аккаунта Sportpit.",
+    },
+  ],
+});
 
 const router = useRouter();
 const auth = useAuthStore();

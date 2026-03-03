@@ -4,7 +4,7 @@
       class="fw-bold mb-4"
       style="font-family: &quot;Outfit&quot;, sans-serif"
     >
-      🛒 Корзина
+      <ShoppingCart :size="28" class="me-2" /> Корзина
     </h1>
 
     <div v-if="cart.loading" class="text-center py-5">
@@ -12,7 +12,7 @@
     </div>
 
     <div v-else-if="cart.items.length === 0" class="text-center py-5">
-      <p class="fs-1 mb-3">🛒</p>
+      <p class="fs-1 mb-3"><ShoppingCart :size="48" class="text-muted" /></p>
       <h4 class="fw-semibold mb-2">Корзина пуста</h4>
       <p class="text-muted mb-4">Добавьте товары из каталога</p>
       <router-link to="/catalog" class="btn btn-dark rounded-pill px-4"
@@ -33,7 +33,7 @@
               class="bg-light rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
               style="width: 80px; height: 80px"
             >
-              <span style="font-size: 2rem">🏋️</span>
+              <Dumbbell :size="32" class="text-muted" />
             </div>
             <div class="flex-grow-1">
               <router-link
@@ -113,7 +113,19 @@
 
 <script setup>
 import { onMounted } from "vue";
+import { useHead } from "@vueuse/head";
+import { ShoppingCart, Dumbbell } from "lucide-vue-next";
 import { useCartStore } from "../stores/cart";
+
+useHead({
+  title: "Корзина — Sportpit",
+  meta: [
+    {
+      name: "description",
+      content: "Ваша корзина покупок в интернет-магазине Sportpit.",
+    },
+  ],
+});
 
 const cart = useCartStore();
 

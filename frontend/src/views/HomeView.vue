@@ -28,7 +28,7 @@
               to="/catalog"
               class="btn btn-lime btn-lg rounded-pill align-self-start px-4"
             >
-              🛒 Каталог товаров
+              <ShoppingCart :size="18" class="me-1" /> Каталог товаров
             </router-link>
           </div>
 
@@ -120,8 +120,38 @@
 
 <script setup>
 import { ref, onMounted } from "vue";
+import { useHead } from "@vueuse/head";
+import { ShoppingCart } from "lucide-vue-next";
 import api from "../services/api";
 import ProductCard from "../components/product/ProductCard.vue";
+
+useHead({
+  title: "Sportpit — Спортивное питание нового уровня",
+  meta: [
+    {
+      name: "description",
+      content:
+        "Интернет-магазин спортивного питания. Протеин, BCAA, креатин от мировых брендов. Бесплатная доставка от 5 000 ₽.",
+    },
+  ],
+  script: [
+    {
+      type: "application/ld+json",
+      innerHTML: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: "Sportpit",
+        url: "https://sportpit.ru",
+        description: "Интернет-магазин спортивного питания",
+        publisher: {
+          "@type": "Organization",
+          name: "Sportpit",
+          url: "https://sportpit.ru",
+        },
+      }),
+    },
+  ],
+});
 
 const products = ref([]);
 const categories = ref([]);

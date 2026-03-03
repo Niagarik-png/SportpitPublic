@@ -5,11 +5,12 @@
         class="fw-bold mb-4"
         style="font-family: &quot;Outfit&quot;, sans-serif"
       >
-        🚚 Доставка
+        <Truck :size="28" class="me-2" /> Доставка
       </h1>
 
       <div class="alert alert-success mb-4" style="border-radius: 12px">
-        🎉 <strong>Бесплатная доставка</strong> при заказе от 5 000 ₽!
+        <PartyPopper :size="16" class="me-1" />
+        <strong>Бесплатная доставка</strong> при заказе от 5 000 ₽!
       </div>
 
       <div class="card p-4 mb-4" style="border-radius: 16px">
@@ -50,7 +51,9 @@
       </div>
 
       <div class="card p-4 mb-4" style="border-radius: 16px">
-        <h4 class="fw-semibold mb-3">📍 Зона доставки</h4>
+        <h4 class="fw-semibold mb-3">
+          <MapPin :size="20" class="me-1" /> Зона доставки
+        </h4>
         <p>
           Мы доставляем товары по всей территории России. Все заказы
           отправляются со склада в Москве. После оформления заказа вы получите
@@ -59,7 +62,9 @@
       </div>
 
       <div class="card p-4" style="border-radius: 16px">
-        <h4 class="fw-semibold mb-3">📋 Важная информация</h4>
+        <h4 class="fw-semibold mb-3">
+          <ClipboardList :size="20" class="me-1" /> Важная информация
+        </h4>
         <ul class="mb-0">
           <li class="mb-2">Доставка осуществляется в рабочие дни (Пн-Пт)</li>
           <li class="mb-2">При получении проверьте целостность упаковки</li>
@@ -70,3 +75,19 @@
     </div>
   </div>
 </template>
+
+<script setup>
+import { useHead } from "@vueuse/head";
+import { Truck, PartyPopper, MapPin, ClipboardList } from "lucide-vue-next";
+
+useHead({
+  title: "Доставка — Sportpit",
+  meta: [
+    {
+      name: "description",
+      content:
+        "Способы и сроки доставки спортивного питания. Бесплатная доставка при заказе от 5 000 ₽.",
+    },
+  ],
+});
+</script>

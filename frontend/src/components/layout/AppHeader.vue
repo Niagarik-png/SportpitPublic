@@ -75,8 +75,9 @@
               <button
                 type="submit"
                 class="btn btn-sm position-absolute top-50 end-0 translate-middle-y me-2 p-0 border-0 bg-transparent"
+                aria-label="Поиск"
               >
-                🔍
+                <Search :size="16" />
               </button>
             </form>
 
@@ -142,7 +143,7 @@
               "
               style="border-radius: 12px"
             >
-              🛒 Корзина
+              <ShoppingCart :size="16" class="me-1" /> Корзина
               <span v-if="cart.count > 0" class="cart-badge">{{
                 cart.count
               }}</span>
@@ -175,7 +176,7 @@
                   class="dropdown-link d-block px-3 py-2 text-decoration-none"
                   :class="theme === 'dark' ? 'text-light' : 'text-dark'"
                 >
-                  👤 Профиль
+                  <User :size="16" class="me-1" /> Профиль
                 </a>
                 <a
                   @click.prevent="navigateTo('/orders')"
@@ -183,7 +184,7 @@
                   class="dropdown-link d-block px-3 py-2 text-decoration-none"
                   :class="theme === 'dark' ? 'text-light' : 'text-dark'"
                 >
-                  📦 Мои заказы
+                  <Package :size="16" class="me-1" /> Мои заказы
                 </a>
                 <a
                   v-if="auth.isAdmin"
@@ -192,14 +193,14 @@
                   class="dropdown-link d-block px-3 py-2 text-decoration-none"
                   :class="theme === 'dark' ? 'text-light' : 'text-dark'"
                 >
-                  ⚙️ Админ-панель
+                  <Settings :size="16" class="me-1" /> Админ-панель
                 </a>
                 <hr class="my-1" />
                 <button
                   @click="logout"
                   class="dropdown-link d-block w-100 text-start px-3 py-2 border-0 bg-transparent text-danger"
                 >
-                  🚪 Выйти
+                  <LogOut :size="16" class="me-1" /> Выйти
                 </button>
               </div>
             </div>
@@ -252,8 +253,9 @@
               @click="mobileMenuOpen = false"
               class="btn btn-sm fs-5 p-0 border-0"
               :class="theme === 'dark' ? 'text-light' : ''"
+              aria-label="Закрыть меню"
             >
-              &times;
+              <X :size="20" />
             </button>
           </div>
           <div class="p-3 d-flex flex-column gap-2">
@@ -269,25 +271,25 @@
               @click="mobileMenuOpen = false"
               class="btn btn-lg text-start"
               to="/"
-              >🏠 Главная</router-link
+              ><Home :size="18" class="me-1" /> Главная</router-link
             >
             <router-link
               @click="mobileMenuOpen = false"
               class="btn btn-lg text-start"
               to="/catalog"
-              >📋 Каталог</router-link
+              ><ClipboardList :size="18" class="me-1" /> Каталог</router-link
             >
             <router-link
               @click="mobileMenuOpen = false"
               class="btn btn-lg text-start"
               to="/about"
-              >ℹ️ О нас</router-link
+              ><Info :size="18" class="me-1" /> О нас</router-link
             >
             <router-link
               @click="mobileMenuOpen = false"
               class="btn btn-lg text-start"
               to="/delivery"
-              >🚚 Доставка</router-link
+              ><Truck :size="18" class="me-1" /> Доставка</router-link
             >
 
             <hr />
@@ -298,7 +300,7 @@
                 class="btn btn-lg text-start"
                 to="/cart"
               >
-                🛒 Корзина
+                <ShoppingCart :size="18" class="me-1" /> Корзина
                 <span v-if="cart.count > 0" class="badge bg-dark ms-2">{{
                   cart.count
                 }}</span>
@@ -307,23 +309,23 @@
                 @click="mobileMenuOpen = false"
                 class="btn btn-lg text-start"
                 to="/profile"
-                >👤 Профиль</router-link
+                ><User :size="18" class="me-1" /> Профиль</router-link
               >
               <router-link
                 @click="mobileMenuOpen = false"
                 class="btn btn-lg text-start"
                 to="/orders"
-                >📦 Мои заказы</router-link
+                ><Package :size="18" class="me-1" /> Мои заказы</router-link
               >
               <router-link
                 v-if="auth.isAdmin"
                 @click="mobileMenuOpen = false"
                 class="btn btn-lg text-start"
                 to="/admin"
-                >⚙️ Админ-панель</router-link
+                ><Settings :size="18" class="me-1" /> Админ-панель</router-link
               >
               <button @click="logout" class="btn btn-lg text-start text-danger">
-                🚪 Выйти
+                <LogOut :size="18" class="me-1" /> Выйти
               </button>
             </template>
             <template v-else>
@@ -349,6 +351,19 @@
 
 <script setup>
 import { ref, watch, onMounted, onUnmounted } from "vue";
+import {
+  Search,
+  ShoppingCart,
+  User,
+  Package,
+  Settings,
+  LogOut,
+  Home,
+  ClipboardList,
+  Info,
+  Truck,
+  X,
+} from "lucide-vue-next";
 import { useRouter, useRoute } from "vue-router";
 import { useAuthStore } from "../../stores/auth";
 import { useCartStore } from "../../stores/cart";

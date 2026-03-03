@@ -10,13 +10,16 @@
     <form @submit.prevent="submitOrder" novalidate>
       <!-- Address split into separate fields -->
       <div class="card p-4 mb-3" style="border-radius: 16px">
-        <h5 class="fw-semibold mb-3">📍 Адрес доставки</h5>
+        <h5 class="fw-semibold mb-3">
+          <MapPin :size="18" class="me-1" /> Адрес доставки
+        </h5>
         <div class="row g-3">
           <div class="col-md-6">
-            <label class="form-label small fw-semibold"
+            <label for="checkout-city" class="form-label small fw-semibold"
               >Город <span class="text-danger">*</span></label
             >
             <select
+              id="checkout-city"
               v-model="address.city"
               @blur="v.city = true"
               class="form-select"
@@ -31,10 +34,11 @@
             </div>
           </div>
           <div class="col-md-6">
-            <label class="form-label small fw-semibold"
+            <label for="checkout-street" class="form-label small fw-semibold"
               >Улица <span class="text-danger">*</span></label
             >
             <input
+              id="checkout-street"
               v-model="address.street"
               @blur="v.street = true"
               type="text"
@@ -51,10 +55,11 @@
             </div>
           </div>
           <div class="col-4">
-            <label class="form-label small fw-semibold"
+            <label for="checkout-house" class="form-label small fw-semibold"
               >Дом <span class="text-danger">*</span></label
             >
             <input
+              id="checkout-house"
               v-model="address.house"
               @blur="v.house = true"
               type="text"
@@ -71,8 +76,11 @@
             </div>
           </div>
           <div class="col-4">
-            <label class="form-label small fw-semibold">Квартира</label>
+            <label for="checkout-apartment" class="form-label small fw-semibold"
+              >Квартира</label
+            >
             <input
+              id="checkout-apartment"
               v-model="address.apartment"
               type="text"
               class="form-control"
@@ -81,8 +89,11 @@
             />
           </div>
           <div class="col-4">
-            <label class="form-label small fw-semibold">Индекс</label>
+            <label for="checkout-zip" class="form-label small fw-semibold"
+              >Индекс</label
+            >
             <input
+              id="checkout-zip"
               v-model="address.zip"
               v-maska="zipMaskOptions"
               @blur="v.zip = true"
@@ -106,14 +117,17 @@
 
       <!-- Delivery method -->
       <div class="card p-4 mb-3" style="border-radius: 16px">
-        <h5 class="fw-semibold mb-3">🚚 Способ доставки</h5>
+        <h5 class="fw-semibold mb-3">
+          <Truck :size="18" class="me-1" /> Способ доставки
+        </h5>
 
         <div
           v-if="isFreeDelivery"
           class="alert alert-success mb-3"
           style="border-radius: 12px"
         >
-          🎉 Бесплатная доставка! Сумма заказа превышает 5 000 ₽
+          <PartyPopper :size="16" class="me-1" /> Бесплатная доставка! Сумма
+          заказа превышает 5 000 ₽
         </div>
 
         <div class="d-flex flex-column gap-2">
@@ -146,7 +160,9 @@
 
       <!-- Order summary -->
       <div class="card p-4 mb-4" style="border-radius: 16px">
-        <h5 class="fw-semibold mb-3">📋 Ваш заказ</h5>
+        <h5 class="fw-semibold mb-3">
+          <ClipboardList :size="18" class="me-1" /> Ваш заказ
+        </h5>
         <div
           v-for="item in cart.items"
           :key="item.id"
@@ -184,7 +200,9 @@
         class="btn btn-lime btn-lg w-100 rounded-pill"
         :disabled="submitting || !isFormValid"
       >
-        {{ submitting ? "Оформление..." : "✅ Подтвердить заказ" }}
+        {{ submitting ? "Оформление..." : "" }}
+        <CheckCircle v-if="!submitting" :size="18" class="me-1" />
+        {{ submitting ? "" : "Подтвердить заказ" }}
       </button>
 
       <div
@@ -201,9 +219,28 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from "vue";
 import { useRouter } from "vue-router";
+import { useHead } from "@vueuse/head";
 import { vMaska } from "maska/vue";
+import {
+  MapPin,
+  Truck,
+  PartyPopper,
+  ClipboardList,
+  CheckCircle,
+} from "lucide-vue-next";
 import { useCartStore } from "../stores/cart";
 import api from "../services/api";
+
+useHead({
+  title: "Оформление заказа — Sportpit",
+  meta: [
+    {
+      name: "description",
+      content:
+        "Оформление заказа в интернет-магазине Sportpit. Выберите способ доставки и подтвердите заказ.",
+    },
+  ],
+});
 
 const router = useRouter();
 const cart = useCartStore();

@@ -83,9 +83,15 @@
         <div class="col-lg-4 col-md-6">
           <h6 class="fw-semibold mb-3">Контакты</h6>
           <ul class="list-unstyled text-muted small">
-            <li class="mb-2">📞 +7 (999) 999-99-99</li>
-            <li class="mb-2">✉️ info@sportpit.ru</li>
-            <li class="mb-2">📍 Ижевск, ул. Ленина, д.62</li>
+            <li class="mb-2">
+              <Phone :size="14" class="me-1" /> +7 (999) 999-99-99
+            </li>
+            <li class="mb-2">
+              <Mail :size="14" class="me-1" /> info@sportpit.ru
+            </li>
+            <li class="mb-2">
+              <MapPin :size="14" class="me-1" /> Ижевск, ул. Ленина, д.62
+            </li>
           </ul>
         </div>
       </div>
@@ -96,8 +102,14 @@
         <p class="text-muted small mb-0">
           © 2026 Sportpit. Все права защищены.
         </p>
-        <p class="text-muted small mb-0">Niagarik with ❤️</p>
+        <p class="text-muted small mb-0">
+          Niagarik with <Heart :size="14" class="text-danger" />
+        </p>
       </div>
     </div>
   </footer>
 </template>
+
+<script setup>
+import { Phone, Mail, MapPin, Heart } from "lucide-vue-next";
+</script>

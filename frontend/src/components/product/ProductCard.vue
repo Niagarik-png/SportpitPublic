@@ -14,7 +14,7 @@
           alt=""
           style="width: 100%; height: 100%; object-fit: cover"
         />
-        <span v-else style="font-size: 3rem">🏋️</span>
+        <Dumbbell v-else :size="48" class="text-muted" />
       </div>
       <span v-if="flavorCount > 1" class="product-card__badge">
         {{ flavorCount }} {{ declenseFlavor(flavorCount) }}
@@ -54,6 +54,7 @@
 
 <script setup>
 import { computed } from "vue";
+import { Dumbbell } from "lucide-vue-next";
 
 const apiBase = "http://127.0.0.1:8000";
 
