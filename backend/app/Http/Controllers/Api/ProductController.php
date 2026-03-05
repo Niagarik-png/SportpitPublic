@@ -84,7 +84,9 @@ class ProductController extends Controller
 
     public function show(string $slug)
     {
-        $product = Product::with(['category', 'brand', 'images', 'variations', 'reviews.user'])
+        $product = Product::with(['category', 'brand', 'images', 'variations', 'reviews' => function ($q) {
+                $q->approved()->with('user');
+            }])
             ->where('slug', $slug)
             ->firstOrFail();
 

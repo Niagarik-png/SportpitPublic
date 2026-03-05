@@ -45,6 +45,24 @@
           <Tag :size="14" class="me-1" /> Бренды
         </button>
       </li>
+      <li class="nav-item">
+        <button
+          @click="tab = 'reviews'"
+          class="btn btn-sm rounded-pill px-3"
+          :class="tab === 'reviews' ? 'btn-dark' : 'btn-outline-secondary'"
+        >
+          <MessageSquare :size="14" class="me-1" /> Отзывы
+        </button>
+      </li>
+      <li class="nav-item">
+        <button
+          @click="tab = 'users'"
+          class="btn btn-sm rounded-pill px-3"
+          :class="tab === 'users' ? 'btn-dark' : 'btn-outline-secondary'"
+        >
+          <Users :size="14" class="me-1" /> Пользователи
+        </button>
+      </li>
     </ul>
 
     <!-- PRODUCTS TAB -->
@@ -559,7 +577,15 @@
 
     <!-- CATEGORIES TAB -->
     <div v-if="tab === 'categories'">
-      <h4 class="fw-semibold mb-3">Категории</h4>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-semibold mb-0">Категории ({{ categories.length }})</h4>
+        <button
+          @click="openCategoryForm()"
+          class="btn btn-lime rounded-pill px-3"
+        >
+          + Добавить
+        </button>
+      </div>
       <div class="table-responsive">
         <table class="table align-middle">
           <thead>
@@ -568,6 +594,7 @@
               <th>Название</th>
               <th>Slug</th>
               <th>Товаров</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -576,15 +603,94 @@
               <td class="fw-semibold">{{ c.name }}</td>
               <td class="text-muted">{{ c.slug }}</td>
               <td>{{ c.products_count }}</td>
+              <td>
+                <button
+                  @click="openCategoryForm(c)"
+                  class="btn btn-sm btn-outline-secondary me-1"
+                  aria-label="Редактировать"
+                >
+                  <Pencil :size="16" />
+                </button>
+                <button
+                  @click="deleteCategory(c.id)"
+                  class="btn btn-sm btn-outline-danger"
+                  aria-label="Удалить"
+                >
+                  <Trash2 :size="16" />
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- Category form modal -->
+      <div
+        v-if="showCategoryForm"
+        class="admin-modal-overlay"
+        @click.self="showCategoryForm = false"
+      >
+        <div class="admin-modal-panel">
+          <h5 class="fw-bold mb-3">
+            {{
+              editingCategory ? "Редактировать категорию" : "Новая категория"
+            }}
+          </h5>
+          <form @submit.prevent="saveCategory">
+            <div class="mb-3">
+              <input
+                v-model="categoryForm.name"
+                class="form-control"
+                placeholder="Название"
+                required
+                style="border-radius: 12px"
+              />
+            </div>
+            <div class="mb-3">
+              <input
+                v-model="categoryForm.description"
+                class="form-control"
+                placeholder="Описание"
+                style="border-radius: 12px"
+              />
+            </div>
+            <div class="d-flex gap-2">
+              <button
+                type="submit"
+                class="btn btn-dark rounded-pill px-4"
+                :disabled="savingCategory"
+              >
+                {{ savingCategory ? "Сохранение..." : "Сохранить" }}
+              </button>
+              <button
+                @click="showCategoryForm = false"
+                type="button"
+                class="btn btn-outline-secondary rounded-pill px-4"
+              >
+                Отмена
+              </button>
+            </div>
+          </form>
+          <div
+            v-if="categoryMessage"
+            class="alert mt-3"
+            :class="categoryError ? 'alert-danger' : 'alert-success'"
+            style="border-radius: 12px"
+          >
+            {{ categoryMessage }}
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- BRANDS TAB -->
     <div v-if="tab === 'brands'">
-      <h4 class="fw-semibold mb-3">Бренды</h4>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-semibold mb-0">Бренды ({{ brands.length }})</h4>
+        <button @click="openBrandForm()" class="btn btn-lime rounded-pill px-3">
+          + Добавить
+        </button>
+      </div>
       <div class="table-responsive">
         <table class="table align-middle">
           <thead>
@@ -594,6 +700,7 @@
               <th>Slug</th>
               <th>Страна</th>
               <th>Товаров</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -603,6 +710,200 @@
               <td class="text-muted">{{ b.slug }}</td>
               <td>{{ b.country }}</td>
               <td>{{ b.products_count }}</td>
+              <td>
+                <button
+                  @click="openBrandForm(b)"
+                  class="btn btn-sm btn-outline-secondary me-1"
+                  aria-label="Редактировать"
+                >
+                  <Pencil :size="16" />
+                </button>
+                <button
+                  @click="deleteBrand(b.id)"
+                  class="btn btn-sm btn-outline-danger"
+                  aria-label="Удалить"
+                >
+                  <Trash2 :size="16" />
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Brand form modal -->
+      <div
+        v-if="showBrandForm"
+        class="admin-modal-overlay"
+        @click.self="showBrandForm = false"
+      >
+        <div class="admin-modal-panel">
+          <h5 class="fw-bold mb-3">
+            {{ editingBrand ? "Редактировать бренд" : "Новый бренд" }}
+          </h5>
+          <form @submit.prevent="saveBrand">
+            <div class="mb-3">
+              <input
+                v-model="brandForm.name"
+                class="form-control"
+                placeholder="Название"
+                required
+                style="border-radius: 12px"
+              />
+            </div>
+            <div class="mb-3">
+              <input
+                v-model="brandForm.country"
+                class="form-control"
+                placeholder="Страна"
+                style="border-radius: 12px"
+              />
+            </div>
+            <div class="d-flex gap-2">
+              <button
+                type="submit"
+                class="btn btn-dark rounded-pill px-4"
+                :disabled="savingBrand"
+              >
+                {{ savingBrand ? "Сохранение..." : "Сохранить" }}
+              </button>
+              <button
+                @click="showBrandForm = false"
+                type="button"
+                class="btn btn-outline-secondary rounded-pill px-4"
+              >
+                Отмена
+              </button>
+            </div>
+          </form>
+          <div
+            v-if="brandMessage"
+            class="alert mt-3"
+            :class="brandError ? 'alert-danger' : 'alert-success'"
+            style="border-radius: 12px"
+          >
+            {{ brandMessage }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEWS TAB -->
+    <div v-if="tab === 'reviews'">
+      <h4 class="fw-semibold mb-3">Отзывы ({{ reviews.length }})</h4>
+      <div class="d-flex flex-column gap-3">
+        <div
+          v-for="r in reviews"
+          :key="r.id"
+          class="card p-3"
+          style="border-radius: 16px"
+        >
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <span class="fw-semibold">{{ r.user?.name }}</span>
+              <span class="text-muted small ms-2">{{ r.user?.email }}</span>
+              <div class="text-muted small">
+                Товар: <strong>{{ r.product?.name }}</strong>
+              </div>
+              <div class="rating mt-1">
+                <span
+                  v-for="i in 5"
+                  :key="i"
+                  class="rating__star"
+                  :class="{ 'rating__star--empty': i > r.rating }"
+                  >★</span
+                >
+              </div>
+              <p v-if="r.comment" class="text-muted small mt-1 mb-0">
+                {{ r.comment }}
+              </p>
+            </div>
+            <div class="d-flex flex-column align-items-end gap-2">
+              <span
+                class="badge"
+                :class="r.is_approved ? 'bg-success' : 'bg-warning text-dark'"
+                >{{ r.is_approved ? "Одобрен" : "На модерации" }}</span
+              >
+              <div class="d-flex gap-1">
+                <button
+                  v-if="!r.is_approved"
+                  @click="approveReview(r)"
+                  class="btn btn-sm btn-outline-success"
+                  title="Одобрить"
+                >
+                  <Check :size="16" />
+                </button>
+                <button
+                  @click="deleteReview(r.id)"
+                  class="btn btn-sm btn-outline-danger"
+                  title="Удалить"
+                >
+                  <Trash2 :size="16" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p v-if="reviews.length === 0" class="text-muted">Нет отзывов</p>
+      </div>
+    </div>
+
+    <!-- USERS TAB -->
+    <div v-if="tab === 'users'">
+      <h4 class="fw-semibold mb-3">Пользователи ({{ users.length }})</h4>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Имя</th>
+              <th>Email</th>
+              <th>Телефон</th>
+              <th>Роль</th>
+              <th>Статус</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="u in users"
+              :key="u.id"
+              :class="{ 'table-danger': u.is_blocked }"
+            >
+              <td>{{ u.id }}</td>
+              <td class="fw-semibold">{{ u.name }}</td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.phone || "—" }}</td>
+              <td>
+                <select
+                  v-model="u.role_id"
+                  @change="changeUserRole(u)"
+                  class="form-select form-select-sm"
+                  style="width: 120px; border-radius: 8px"
+                >
+                  <option v-for="role in roles" :key="role.id" :value="role.id">
+                    {{ role.name }}
+                  </option>
+                </select>
+              </td>
+              <td>
+                <span
+                  class="badge"
+                  :class="u.is_blocked ? 'bg-danger' : 'bg-success'"
+                  >{{ u.is_blocked ? "Заблокирован" : "Активен" }}</span
+                >
+              </td>
+              <td>
+                <button
+                  @click="toggleBlockUser(u)"
+                  class="btn btn-sm"
+                  :class="
+                    u.is_blocked ? 'btn-outline-success' : 'btn-outline-danger'
+                  "
+                >
+                  {{ u.is_blocked ? "Разблокировать" : "Заблокировать" }}
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -627,6 +928,9 @@ import {
   Upload,
   MapPin,
   Truck,
+  MessageSquare,
+  Users,
+  Check,
 } from "lucide-vue-next";
 import api from "../../services/api";
 
@@ -637,6 +941,9 @@ const products = ref([]);
 const orders = ref([]);
 const categories = ref([]);
 const brands = ref([]);
+const reviews = ref([]);
+const users = ref([]);
+const roles = ref([]);
 const statuses = ref([]);
 
 // Product form
@@ -864,26 +1171,190 @@ const updateOrderStatus = async (order) => {
   }
 };
 
+// Categories CRUD
+const showCategoryForm = ref(false);
+const editingCategory = ref(null);
+const categoryForm = ref({ name: "", description: "" });
+const savingCategory = ref(false);
+const categoryMessage = ref("");
+const categoryError = ref(false);
+
+const openCategoryForm = (cat = null) => {
+  categoryMessage.value = "";
+  if (cat) {
+    editingCategory.value = cat.id;
+    categoryForm.value = { name: cat.name, description: cat.description || "" };
+  } else {
+    editingCategory.value = null;
+    categoryForm.value = { name: "", description: "" };
+  }
+  showCategoryForm.value = true;
+};
+
+const saveCategory = async () => {
+  savingCategory.value = true;
+  categoryMessage.value = "";
+  try {
+    if (editingCategory.value) {
+      await api.put(
+        `/admin/categories/${editingCategory.value}`,
+        categoryForm.value,
+      );
+    } else {
+      await api.post("/admin/categories", categoryForm.value);
+    }
+    showCategoryForm.value = false;
+    await loadCategories();
+  } catch (e) {
+    categoryMessage.value = e.response?.data?.message || "Ошибка сохранения";
+    categoryError.value = true;
+  } finally {
+    savingCategory.value = false;
+  }
+};
+
+const deleteCategory = async (id) => {
+  if (!confirm("Удалить категорию?")) return;
+  try {
+    await api.delete(`/admin/categories/${id}`);
+    await loadCategories();
+  } catch (e) {
+    alert("Ошибка: " + (e.response?.data?.message || e.message));
+  }
+};
+
+// Brands CRUD
+const showBrandForm = ref(false);
+const editingBrand = ref(null);
+const brandForm = ref({ name: "", country: "" });
+const savingBrand = ref(false);
+const brandMessage = ref("");
+const brandError = ref(false);
+
+const openBrandForm = (brand = null) => {
+  brandMessage.value = "";
+  if (brand) {
+    editingBrand.value = brand.id;
+    brandForm.value = { name: brand.name, country: brand.country || "" };
+  } else {
+    editingBrand.value = null;
+    brandForm.value = { name: "", country: "" };
+  }
+  showBrandForm.value = true;
+};
+
+const saveBrand = async () => {
+  savingBrand.value = true;
+  brandMessage.value = "";
+  try {
+    if (editingBrand.value) {
+      await api.put(`/admin/brands/${editingBrand.value}`, brandForm.value);
+    } else {
+      await api.post("/admin/brands", brandForm.value);
+    }
+    showBrandForm.value = false;
+    await loadBrands();
+  } catch (e) {
+    brandMessage.value = e.response?.data?.message || "Ошибка сохранения";
+    brandError.value = true;
+  } finally {
+    savingBrand.value = false;
+  }
+};
+
+const deleteBrand = async (id) => {
+  if (!confirm("Удалить бренд?")) return;
+  try {
+    await api.delete(`/admin/brands/${id}`);
+    await loadBrands();
+  } catch (e) {
+    alert("Ошибка: " + (e.response?.data?.message || e.message));
+  }
+};
+
+// Reviews moderation
+const approveReview = async (review) => {
+  try {
+    await api.put(`/admin/reviews/${review.id}/approve`);
+    review.is_approved = true;
+  } catch (e) {
+    alert("Ошибка: " + (e.response?.data?.message || e.message));
+  }
+};
+
+const deleteReview = async (id) => {
+  if (!confirm("Удалить отзыв?")) return;
+  try {
+    await api.delete(`/admin/reviews/${id}`);
+    reviews.value = reviews.value.filter((r) => r.id !== id);
+  } catch (e) {
+    alert("Ошибка: " + (e.response?.data?.message || e.message));
+  }
+};
+
+// Users management
+const changeUserRole = async (user) => {
+  try {
+    await api.put(`/admin/users/${user.id}/role`, { role_id: user.role_id });
+  } catch (e) {
+    alert("Ошибка: " + (e.response?.data?.message || e.message));
+  }
+};
+
+const toggleBlockUser = async (user) => {
+  try {
+    const res = await api.put(`/admin/users/${user.id}/block`);
+    user.is_blocked = res.data.is_blocked;
+  } catch (e) {
+    alert("Ошибка: " + (e.response?.data?.message || e.message));
+  }
+};
+
 // Load data
 const loadProducts = async () => {
   const r = await api.get("/admin/products");
   products.value = r.data.data || r.data;
 };
 
+const loadCategories = async () => {
+  const r = await api.get("/admin/categories");
+  categories.value = r.data;
+};
+
+const loadBrands = async () => {
+  const r = await api.get("/admin/brands");
+  brands.value = r.data;
+};
+
 onMounted(async () => {
   try {
-    const [prodRes, catRes, brandRes, ordRes, statusRes] = await Promise.all([
+    const [
+      prodRes,
+      catRes,
+      brandRes,
+      ordRes,
+      statusRes,
+      revRes,
+      usrRes,
+      roleRes,
+    ] = await Promise.all([
       api.get("/admin/products"),
-      api.get("/categories"),
-      api.get("/brands"),
+      api.get("/admin/categories"),
+      api.get("/admin/brands"),
       api.get("/admin/orders"),
       api.get("/admin/statuses"),
+      api.get("/admin/reviews"),
+      api.get("/admin/users"),
+      api.get("/admin/roles"),
     ]);
     products.value = prodRes.data.data || prodRes.data;
     categories.value = catRes.data;
     brands.value = brandRes.data;
     orders.value = ordRes.data.data || ordRes.data;
     statuses.value = statusRes.data;
+    reviews.value = revRes.data.data || revRes.data;
+    users.value = usrRes.data.data || usrRes.data;
+    roles.value = roleRes.data;
   } catch (e) {
     console.error("Admin load error:", e);
   }

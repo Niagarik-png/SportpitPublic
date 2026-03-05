@@ -29,7 +29,7 @@ const routes = [
     path: "/cart",
     name: "cart",
     component: () => import("../views/CartView.vue"),
-    meta: { title: "Корзина — Sportpit", requiresAuth: true },
+    meta: { title: "Корзина — Sportpit" },
   },
   {
     path: "/checkout",
@@ -126,6 +126,16 @@ router.beforeEach((to, from, next) => {
     const user = JSON.parse(localStorage.getItem("user") || "null");
     if (!user || user.role?.name !== "admin") {
       next({ name: "home" });
+      return;
+    }
+  }
+
+  // Admin cannot access client-only pages
+  const clientOnlyPages = ["cart", "checkout", "orders", "profile"];
+  if (clientOnlyPages.includes(to.name)) {
+    const user = JSON.parse(localStorage.getItem("user") || "null");
+    if (user && user.role?.name === "admin") {
+      next({ name: "admin" });
       return;
     }
   }

@@ -135,7 +135,7 @@
             </button>
 
             <router-link
-              v-if="auth.isAuthenticated"
+              v-if="!auth.isAdmin"
               to="/cart"
               class="btn btn-sm position-relative"
               :class="
@@ -171,6 +171,7 @@
                 "
               >
                 <a
+                  v-if="!auth.isAdmin"
                   @click.prevent="navigateTo('/profile')"
                   href="/profile"
                   class="dropdown-link d-block px-3 py-2 text-decoration-none"
@@ -179,6 +180,7 @@
                   <User :size="16" class="me-1" /> Профиль
                 </a>
                 <a
+                  v-if="!auth.isAdmin"
                   @click.prevent="navigateTo('/orders')"
                   href="/orders"
                   class="dropdown-link d-block px-3 py-2 text-decoration-none"
@@ -296,6 +298,7 @@
 
             <template v-if="auth.isAuthenticated">
               <router-link
+                v-if="!auth.isAdmin"
                 @click="mobileMenuOpen = false"
                 class="btn btn-lg text-start"
                 to="/cart"
@@ -306,12 +309,14 @@
                 }}</span>
               </router-link>
               <router-link
+                v-if="!auth.isAdmin"
                 @click="mobileMenuOpen = false"
                 class="btn btn-lg text-start"
                 to="/profile"
                 ><User :size="18" class="me-1" /> Профиль</router-link
               >
               <router-link
+                v-if="!auth.isAdmin"
                 @click="mobileMenuOpen = false"
                 class="btn btn-lg text-start"
                 to="/orders"
@@ -329,6 +334,16 @@
               </button>
             </template>
             <template v-else>
+              <router-link
+                @click="mobileMenuOpen = false"
+                class="btn btn-lg text-start"
+                to="/cart"
+              >
+                <ShoppingCart :size="18" class="me-1" /> Корзина
+                <span v-if="cart.count > 0" class="badge bg-dark ms-2">{{
+                  cart.count
+                }}</span>
+              </router-link>
               <router-link
                 @click="mobileMenuOpen = false"
                 class="btn btn-dark btn-lg rounded-pill"

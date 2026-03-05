@@ -377,15 +377,17 @@ const formatPrice = (price) => Number(price || 0).toLocaleString("ru-RU");
 const formatDate = (date) => new Date(date).toLocaleDateString("ru-RU");
 
 const addToCart = async () => {
-  if (!auth.isAuthenticated) {
-    cartMessage.value = "Войдите в аккаунт для добавления в корзину";
-    cartError.value = true;
-    return;
-  }
   addingToCart.value = true;
   cartMessage.value = "";
   try {
-    await cartStore.addToCart(currentVariation.value.id, quantity.value);
+    const v = currentVariation.value;
+    await cartStore.addToCart(v.id, quantity.value, {
+      ...v,
+      product: {
+        name: product.value.name,
+        slug: product.value.slug,
+      },
+    });
     cartMessage.value = "Товар добавлен в корзину!";
     cartError.value = false;
   } catch (e) {
@@ -407,7 +409,7 @@ const submitReview = async () => {
     });
     product.value.reviews.push(response.data);
     reviewComment.value = "";
-    reviewMessage.value = "Отзыв добавлен!";
+    reviewMessage.value = "Отзыв отправлен на модерацию!";
     reviewError.value = false;
   } catch (e) {
     reviewMessage.value = e.response?.data?.message || "Ошибка";

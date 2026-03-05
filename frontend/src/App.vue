@@ -32,6 +32,11 @@ onMounted(async () => {
 
   if (authStore.isAuthenticated) {
     await authStore.fetchUser();
+    if (!authStore.isAdmin) {
+      await cartStore.fetchCart();
+    }
+  } else {
+    // Load guest cart from localStorage
     await cartStore.fetchCart();
   }
 });

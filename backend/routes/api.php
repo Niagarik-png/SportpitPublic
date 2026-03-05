@@ -8,6 +8,10 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
+use App\Http\Controllers\Api\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
@@ -55,6 +59,33 @@ Route::middleware('auth:sanctum')->group(function () {
         // Admin statuses
         Route::get('/statuses', function () {
             return response()->json(\App\Models\OrderStatus::all());
+        });
+
+        // Admin categories CRUD
+        Route::get('/categories', [AdminCategoryController::class, 'index']);
+        Route::post('/categories', [AdminCategoryController::class, 'store']);
+        Route::put('/categories/{id}', [AdminCategoryController::class, 'update']);
+        Route::delete('/categories/{id}', [AdminCategoryController::class, 'destroy']);
+
+        // Admin brands CRUD
+        Route::get('/brands', [AdminBrandController::class, 'index']);
+        Route::post('/brands', [AdminBrandController::class, 'store']);
+        Route::put('/brands/{id}', [AdminBrandController::class, 'update']);
+        Route::delete('/brands/{id}', [AdminBrandController::class, 'destroy']);
+
+        // Admin reviews moderation
+        Route::get('/reviews', [AdminReviewController::class, 'index']);
+        Route::put('/reviews/{id}/approve', [AdminReviewController::class, 'approve']);
+        Route::delete('/reviews/{id}', [AdminReviewController::class, 'destroy']);
+
+        // Admin users management
+        Route::get('/users', [AdminUserController::class, 'index']);
+        Route::put('/users/{id}/role', [AdminUserController::class, 'updateRole']);
+        Route::put('/users/{id}/block', [AdminUserController::class, 'toggleBlock']);
+
+        // Admin roles list
+        Route::get('/roles', function () {
+            return response()->json(\App\Models\Role::all());
         });
     });
 });

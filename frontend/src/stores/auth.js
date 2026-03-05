@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import api from "../services/api";
+import { useCartStore } from "./cart";
 
 export const useAuthStore = defineStore("auth", {
   state: () => ({
@@ -17,12 +18,16 @@ export const useAuthStore = defineStore("auth", {
     async register(data) {
       const response = await api.post("/register", data);
       this.setAuth(response.data);
+      const cartStore = useCartStore();
+      await cartStore.syncGuestCart();
       return response.data;
     },
 
     async login(email, password) {
       const response = await api.post("/login", { email, password });
       this.setAuth(response.data);
+      const cartStore = useCartStore();
+      await cartStore.syncGuestCart();
       return response.data;
     },
 
@@ -33,6 +38,8 @@ export const useAuthStore = defineStore("auth", {
         // Ignore errors on logout
       }
       this.clearAuth();
+      const cartStore = useCartStore();
+      cartStore.clearCartLocal();
     },
 
     async fetchUser() {
